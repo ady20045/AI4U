@@ -1,0 +1,338 @@
+Create a full-stack web application called "AI4U" with the following specifications:
+
+PROJECT OVERVIEW:
+Build an AI-powered data science platform where users can upload CSV files and get AI-driven insights without any technical knowledge.
+
+TECH STACK:
+- Frontend: React with Vite
+- Styling: Tailwind CSS + Framer Motion for 3D animations
+- Backend: Node.js with Express
+- Database & Auth: Supabase (PostgreSQL + Authentication)
+- CSV Processing: Papa Parse
+- Security: express-validator, sanitize-csv
+
+FILE STRUCTURE:
+```
+ai4u/
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── HomePage.jsx
+│   │   │   ├── LoginPage.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── ChatInterface.jsx
+│   │   │   └── CSVUpload.jsx
+│   │   ├── utils/
+│   │   │   ├── supabaseClient.js
+│   │   │   └── csvValidator.js
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
+│   └── package.json
+├── server/
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── chat.js
+│   │   └── upload.js
+│   ├── middleware/
+│   │   ├── auth.js
+│   │   └── csvSecurity.js
+│   ├── server.js
+│   └── package.json
+└── README.md
+```
+
+DETAILED REQUIREMENTS:
+
+1. HOMEPAGE (Landing Page):
+   - Hero section with "AI4U" in large 3D animated text using Framer Motion
+   - Tagline: "Your AI-Powered Data Science Hub - No Knowledge Required"
+   - Description: "Upload your CSV files and let our AI handle the rest. From data analysis to predictive modeling, we provide intelligent solutions for everyone."
+   - Features section with animated cards showing:
+     * 📊 Automated Data Analysis
+     * 🤖 AI-Powered Insights
+     * 📈 Predictive Modeling
+     * 🔒 Secure & Private
+   - Gradient background with floating 3D geometric shapes
+   - "Get Started" CTA button leading to login
+   - Modern glassmorphism design with backdrop blur effects
+
+2. LOGIN/SIGNUP PAGE:
+   - Use Supabase Authentication
+   - Email/Password login
+   - Google OAuth option
+   - Animated form with slide-in effects
+   - Error handling with toast notifications
+   - Password strength indicator for signup
+   - "Forgot Password" functionality
+
+3. DASHBOARD (After Login):
+   - Layout similar to ChatGPT:
+     * Left sidebar (20% width):
+       - "New Chat" button at top
+       - List of previous chat sessions with timestamps
+       - User profile section at bottom
+       - Logout button
+     * Main chat area (80% width):
+       - Welcome message showing user's name
+       - Chat history display
+       - Input area at bottom with:
+         * CSV upload button (with drag-and-drop)
+         * Text prompt input field
+         * Send button
+   - Smooth transitions between chat sessions
+   - Real-time message updates
+
+4. CSV SECURITY VALIDATION:
+   Implement comprehensive CSV security checks:
+```javascript
+   // csvSecurity.js middleware
+   const validateCSV = (csvData) => {
+     // Check 1: SQL Injection patterns
+     const sqlPatterns = [
+       /(\b(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC|UNION)\b)/gi,
+       /(--|;|\/\*|\*\/|xp_|sp_)/gi,
+       /('|"|`|\$|\\)/g
+     ];
+     
+     // Check 2: Script injection
+     const scriptPatterns = [
+       /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
+       /javascript:/gi,
+       /on\w+\s*=/gi
+     ];
+     
+     // Check 3: File size limit (max 10MB)
+     const maxSize = 10 * 1024 * 1024;
+     
+     // Check 4: Validate column headers (no special chars)
+     const headerPattern = /^[a-zA-Z0-9_\s]+$/;
+     
+     // Check 5: Row limit (max 100,000 rows)
+     const maxRows = 100000;
+     
+     // Check 6: Sanitize each cell value
+     const sanitizeCell = (value) => {
+       return String(value)
+         .replace(/[<>]/g, '')
+         .replace(/['"`;]/g, '')
+         .trim();
+     };
+   };
+```
+
+5. UI/UX ANIMATIONS:
+   - Page transitions with Framer Motion
+   - 3D card hover effects
+   - Floating particles background
+   - Loading skeleton screens
+   - Smooth scroll animations
+   - Micro-interactions on buttons
+   - Progress indicators for CSV upload
+
+6. SUPABASE SETUP:
+   - Create tables:
+     * users (managed by Supabase Auth)
+     * chat_sessions (id, user_id, title, created_at)
+     * messages (id, session_id, role, content, timestamp)
+     * uploaded_files (id, user_id, filename, file_path, uploaded_at)
+   - Row Level Security (RLS) policies enabled
+   - Real-time subscriptions for chat updates
+
+ENVIRONMENT VARIABLES NEEDED:
+```
+VITE_SUPABASE_URL=your_supabase_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+SUPABASE_SERVICE_KEY=your_service_key
+PORT=3000
+```
+
+IMPLEMENTATION STEPS:
+1. Initialize React + Vite project
+2. Install dependencies:
+   - Frontend: react-router-dom, @supabase/supabase-js, framer-motion, tailwindcss, papaparse, react-hot-toast
+   - Backend: express, cors, dotenv, multer, csv-parser, express-validator
+3. Set up Supabase project and get API keys
+4. Implement authentication flow
+5. Build homepage with animations
+6. Create dashboard with chat interface
+7. Implement CSV upload with security validation
+8. Add chat functionality
+9. Deploy to Replit
+
+Please create this application with production-ready code, proper error handling, and beautiful UI/UX.
+```
+
+---
+
+## 🎯 PROMPT FOR GITHUB COPILOT
+```
+// PROJECT: AI4U - AI-Powered Data Science Platform
+
+/* 
+CONTEXT:
+I'm building a full-stack web app called "AI4U" that allows users to upload CSV files 
+and interact with AI for data science solutions. No technical knowledge required.
+
+TECH STACK:
+- React 18 + Vite
+- Tailwind CSS + Framer Motion
+- Node.js + Express
+- Supabase (Auth + Database)
+- Papa Parse for CSV handling
+
+USER FLOW:
+1. Landing page → Login/Signup → Dashboard
+2. Dashboard has ChatGPT-like interface
+3. Users upload CSV, ask questions, get AI responses
+
+SECURITY REQUIREMENTS:
+- Validate CSV for SQL injection, XSS, script injection
+- Sanitize all user inputs
+- Check file size (max 10MB) and row count (max 100k rows)
+- Use parameterized queries
+- Implement rate limiting
+*/
+
+// START HERE - Create the following files:
+
+// 1. CLIENT SETUP
+// File: client/src/App.jsx
+// Create React Router setup with routes for Home, Login, Dashboard
+// Use Framer Motion for page transitions
+// Implement protected routes that check Supabase auth
+
+// 2. HOMEPAGE
+// File: client/src/components/HomePage.jsx
+// Create landing page with:
+// - 3D animated "AI4U" title using Framer Motion
+// - Hero section with gradient background
+// - Floating geometric shapes animation
+// - Features grid with glassmorphism cards
+// - CTA button to login page
+// Use Tailwind for styling with dark theme
+
+// 3. AUTHENTICATION
+// File: client/src/components/LoginPage.jsx
+// Implement Supabase auth with:
+// - Email/password login and signup forms
+// - Google OAuth button
+// - Form validation and error handling
+// - Password strength indicator
+// - Smooth form animations
+
+// 4. SUPABASE CLIENT
+// File: client/src/utils/supabaseClient.js
+// Initialize Supabase client with environment variables
+// Export auth helpers and database queries
+
+// 5. DASHBOARD
+// File: client/src/components/Dashboard.jsx
+// Create ChatGPT-like layout:
+// - Sidebar (20%): New Chat button, chat history, user profile, logout
+// - Main area (80%): Chat interface
+// - Fetch user's chat sessions from Supabase
+// - Handle session switching
+
+// 6. CHAT INTERFACE
+// File: client/src/components/ChatInterface.jsx
+// Build chat UI with:
+// - Message display (user and AI messages)
+// - Input area with CSV upload and text prompt
+// - Drag-and-drop CSV upload
+// - Send button with loading state
+// - Scroll to bottom on new messages
+
+// 7. CSV UPLOAD & VALIDATION
+// File: client/src/components/CSVUpload.jsx
+// Implement secure CSV upload:
+// - File picker with drag-and-drop
+// - Validate file type (.csv only)
+// - Check file size (max 10MB)
+// - Preview CSV data (first 5 rows)
+// - Upload progress indicator
+
+// 8. CSV SECURITY VALIDATOR
+// File: client/src/utils/csvValidator.js
+// Create comprehensive CSV validation:
+function validateCSVSecurity(csvContent) {
+  // Check for SQL injection patterns
+  // Check for XSS/script injection
+  // Validate column headers (alphanumeric only)
+  // Check row count limit
+  // Sanitize cell values
+  // Return { isValid: boolean, errors: string[] }
+}
+
+// 9. BACKEND SERVER
+// File: server/server.js
+// Create Express server with:
+// - CORS middleware
+// - Body parser
+// - Multer for file uploads
+// - Routes for auth, chat, upload
+// - Error handling middleware
+
+// 10. CSV SECURITY MIDDLEWARE
+// File: server/middleware/csvSecurity.js
+// Server-side CSV validation:
+const csvSecurityCheck = (req, res, next) => {
+  // Validate uploaded CSV file
+  // Check for SQL injection: SELECT, DROP, UNION, etc.
+  // Check for XSS: <script>, javascript:, onclick=
+  // Check for command injection: |, &, ;, $()
+  // Sanitize all cell values
+  // Reject if malicious patterns found
+}
+
+// 11. AUTH MIDDLEWARE
+// File: server/middleware/auth.js
+// Verify Supabase JWT token from request headers
+// Attach user data to req.user
+
+// 12. UPLOAD ROUTE
+// File: server/routes/upload.js
+// Handle CSV upload:
+// - Use multer with file size limit
+// - Apply csvSecurityCheck middleware
+// - Parse CSV with Papa Parse
+// - Store file metadata in Supabase
+// - Return sanitized data preview
+
+// 13. CHAT ROUTE
+// File: server/routes/chat.js
+// Handle chat operations:
+// - POST /api/chat - Send message and get AI response
+// - GET /api/chat/:sessionId - Get chat history
+// - POST /api/chat/new - Create new chat session
+
+// 14. ANIMATIONS
+// File: client/src/components/animations.js
+// Create reusable Framer Motion variants:
+// - Page transitions
+// - Card hover effects
+// - Floating particles
+// - 3D text animations
+// - Loading skeletons
+
+// 15. TAILWIND CONFIG
+// File: tailwind.config.js
+// Extend theme with:
+// - Custom colors (gradients, glassmorphism)
+// - Custom animations
+// - Typography settings
+// - Backdrop blur utilities
+
+// SECURITY CHECKLIST:
+// ✓ Validate CSV for SQL injection (SELECT, DROP, UNION, --, ;)
+// ✓ Check for XSS (<script>, javascript:, on*)
+// ✓ Sanitize special characters ('<>;"`)
+// ✓ Limit file size (10MB max)
+// ✓ Limit row count (100k rows max)
+// ✓ Use parameterized queries only
+// ✓ Enable Supabase RLS policies
+// ✓ Implement rate limiting
+// ✓ Hash/sanitize filenames
+// ✓ Validate MIME types
+
+Please generate complete, production-ready code for each file with proper error handling, TypeScript types (if applicable), and detailed comments.
